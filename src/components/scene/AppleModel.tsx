@@ -11,7 +11,7 @@ import { useAppleStore } from '../../state/useAppleStore';
 import { CutGuide, type GuideSource } from './cutGuide';
 import { setHighlight } from './highlight';
 import { APPLE_URL, extractModel } from './model';
-import { buildPieces, type Pieces } from './pieces';
+import { buildPieces, type Fragment, type Pieces } from './pieces';
 import { PieceInfo } from './PieceInfo';
 
 const EXPLODE_SECONDS = 1.1;
@@ -125,21 +125,27 @@ export function AppleModel() {
     };
   }, [gl, canAim, tool, hovered]);
 
-  // Highlight the hovered and selected pieces while the select tool is active. Pieces
-  // rebuilt by a cut get new names, so a selection that no longer exists is cleared.
+  // Highlight the hovered and selected piece while the select tool is active: the whole
+  // cut piece when assembled, a single part when exploded. A selection that no longer
+  // exists (pieces rebuilt by a cut, or the view exploded) is cleared.
   useEffect(() => {
-    const names = new Set(pieces.fragments.map((f) => f.mesh.name));
-    if (selected && !names.has(selected)) useAppleStore.getState().setSelected(null);
-    for (const { mesh } of pieces.fragments) {
+    const keys = new Set(pieces.fragments.map((f) => selectionKey(f, exploded)));
+    if (selected && !keys.has(selected)) useAppleStore.getState().setSelected(null);
+    for (const f of pieces.fragments) {
+      const key = selectionKey(f, exploded);
       const level =
-        mesh.name === selected
-          ? 'selected'
-          : tool === 'select' && mesh.name === hovered
-            ? 'hover'
-            : null;
-      setHighlight(mesh, level);
+        key === selected ? 'selected' : tool === 'select' && key === hovered ? 'hover' : null;
+      // Assembled, a piece's fragments outline as one shape, grown from the piece's centre.
+      const centre = exploded
+        ? undefined
+        : pieces.pieces.get(f.cell)!.centre.clone().sub(f.part.origin);
+      setHighlight(f.mesh, level, {
+        outline: exploded || !INNER_KINDS.has(f.kind),
+        outlineCentre: centre,
+        hideSlot: !exploded && f.part.isWedge ? WEDGE_SIDES_SLOT : undefined,
+      });
     }
-  }, [pieces, hovered, selected, tool]);
+  }, [pieces, hovered, selected, tool, exploded]);
 
   // A click on the apple (or Enter) requests a cut; make it here, where the camera is
   // known. Stay in the slice tool for the next one, unless that was the last allowed.
@@ -220,6 +226,14 @@ export function AppleModel() {
     store.setAimShown(true);
   };
 
+  /** The selection key for whatever the pointer is over. */
+  const keyOfHit = (e: ThreeEvent<PointerEvent | MouseEvent>) => {
+    const fragment = pieces.fragments.find((f) => f.mesh === e.object);
+    if (!fragment) return e.object.name;
+    const { state, tool: current } = useAppleStore.getState();
+    return selectionKey(fragment, state.exploded && current !== 'slice');
+  };
+
   const canSlice = () => {
     const store = useAppleStore.getState();
     return store.tool === 'slice' && store.state.cuts.length < MAX_CUTS;
@@ -227,7 +241,7 @@ export function AppleModel() {
 
   const onPointerMove = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
-    useAppleStore.getState().setHovered(e.object.name);
+    useAppleStore.getState().setHovered(keyOfHit(e));
     // Don't move the knife while dragging to orbit.
     if (canSlice() && e.buttons === 0) aimAt(e);
   };
@@ -248,20 +262,23 @@ export function AppleModel() {
       store.requestCut();
     } else if (store.tool === 'select') {
       e.stopPropagation();
-      store.setSelected(e.object.name);
+      store.setSelected(keyOfHit(e));
     }
   };
 
-  const selectedFragment =
-    tool === 'select' ? pieces.fragments.find((f) => f.mesh.name === selected) : undefined;
+  // What the card shows: the whole piece when assembled, one part when exploded.
+  const card = (() => {
+    if (tool !== 'select' || !selected) return null;
+    const fragment = pieces.fragments.find((f) => selectionKey(f, exploded) === selected);
+    if (!fragment) return null;
+    if (exploded) return { details: fragment.details, top: fragment.top, mesh: fragment.mesh };
+    const piece = pieces.pieces.get(fragment.cell)!;
+    return { details: piece.details, top: piece.top, mesh: piece.anchor.mesh };
+  })();
 
   return (
     <>
-      {selectedFragment &&
-        createPortal(
-          <PieceInfo details={selectedFragment.details} position={selectedFragment.top} />,
-          selectedFragment.mesh,
-        )}
+      {card && createPortal(<PieceInfo details={card.details} position={card.top} />, card.mesh)}
       <primitive
         object={pieces.group}
         onPointerMove={onPointerMove}
@@ -302,6 +319,18 @@ function fitDistance(radius: number, camera: PerspectiveCamera): number {
   const vertical = (camera.fov * Math.PI) / 180 / 2;
   const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
   return (radius / Math.sin(Math.min(vertical, horizontal))) * 1.05;
+}
+
+const INNER_KINDS = new Set<string>(['core', 'seed']);
+/** A wedge's material slot for its flat inner sides (hidden while the wedges touch). */
+const WEDGE_SIDES_SLOT = 1;
+
+/**
+ * What select picks: the whole cut piece (all fragments in a cell) while the apple is
+ * assembled, a single part's fragment when exploded, since the parts fly apart then.
+ */
+function selectionKey(fragment: Fragment, exploded: boolean): string {
+  return exploded ? fragment.mesh.name : `piece:${fragment.cell}`;
 }
 
 /** The camera's right vector, flattened onto the ground. */

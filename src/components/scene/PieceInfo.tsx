@@ -3,6 +3,8 @@ import type { Vector3 } from 'three';
 
 export interface PieceDetails {
   title: string;
+  /** What the piece is made of, e.g. "2 wedges, core, 2 seeds". */
+  contents?: string;
   /** e.g. "3 of 6" once the apple is cut, otherwise null. */
   piece: string | null;
   volumeCm3: number;
@@ -20,11 +22,12 @@ const oneDecimal = (n: number) => n.toFixed(1);
 
 /** Small metadata card for the selected piece. */
 export function PieceInfo({ details, position }: PieceInfoProps) {
-  const { title, piece, volumeCm3, sizeCm, triangles } = details;
+  const { title, contents, piece, volumeCm3, sizeCm, triangles } = details;
   return (
     <Html position={position} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
       <div className="piece-card" role="status" aria-live="polite">
         <strong>{title}</strong>
+        {contents && <span className="piece-detail">{contents}</span>}
         <dl>
           {piece && (
             <div>

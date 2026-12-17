@@ -29,9 +29,9 @@ npm run format   # Prettier
 - **Tools**
   - **Look around:** drag to spin, scroll to zoom, or click an axis on the gizmo (bottom left) to snap the view
   - **Slice (S):** pick horizontal or vertical, hover the apple to aim, click to cut (up to 5)
-  - **Select (V):** click a piece to see its size, volume and triangles
+  - **Select (V):** click a cut piece to see what’s in it, its size, volume and triangles (when exploded, it picks single parts)
 - **View options:** different looks!
-  - **Explode (E):** pulls all the core parts apart (4 wedges, core, 5 seeds, stem, leaf) so you can see inside
+  - **Explode (E):** pulls all the core parts of the apple model apart (4 wedges, core, 5 seeds, stem, leaf) so you can see inside
   - **Color (C):** pick a preset apple variant, or use + for any custom color
   - **Texture (T):** adjust streaks, flecks, blush gradient
   - **Smooth / flat (F):** switch between smooth shading and flat (low-poly shading)
@@ -103,6 +103,8 @@ Dev tools: Vite (dev server + build), TypeScript, Vitest (unit tests), ESLint + 
   - **Next:** split it into smaller hooks so each part is easier to read/test
 - **Piece details only show through select**
   - **Next:** an object/layer viewer to list pieces
+- **3d model: slices overlap core and seeds instead of nesting**
+  - **Next:** cut the core out of the wedges in Blender (boolean difference)
 - **Test on touch devices**
 - **Nits:**
   - I think the select overlay opacity is a bit too low (hard to see)

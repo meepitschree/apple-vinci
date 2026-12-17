@@ -42,3 +42,22 @@ export function partTitle(name: string): string {
       return name;
   }
 }
+
+/**
+ * What a cut piece is made of, for the selection card, e.g. "flesh, core, 2 seeds".
+ * Listed outside-in. The wedges are how the model is built, not something a person sees,
+ * so any number of wedge fragments reads as "flesh"; seeds are counted.
+ */
+export function describeContents(kinds: PartKind[]): string {
+  const has = (kind: PartKind) => kinds.includes(kind);
+  const seeds = kinds.filter((k) => k === 'seed').length;
+  return [
+    has('wedge') && 'flesh',
+    has('stem') && 'stem',
+    has('leaf') && 'leaf',
+    has('core') && 'core',
+    seeds > 0 && (seeds === 1 ? '1 seed' : `${seeds} seeds`),
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
