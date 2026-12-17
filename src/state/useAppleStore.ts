@@ -70,9 +70,10 @@ export const useAppleStore = create<AppleStore>()((set) => {
     dispatch: (action) =>
       set((store) => {
         const next = appleReducer(store.state, action);
-        if (next === store.state) return store; // no-ops are not recorded
+        // Any real change ends a live preview, so a leftover one can't hide it.
+        if (next === store.state) return store.preview ? { preview: null } : store;
         const label = describeChange(store.state, next, action);
-        return { state: next, history: record(store.history, next, label) };
+        return { state: next, history: record(store.history, next, label), preview: null };
       }),
     history: startHistory(initialAppleState, 'Original'),
     goToVersion: (index) => travel((h) => goTo(h, index)),

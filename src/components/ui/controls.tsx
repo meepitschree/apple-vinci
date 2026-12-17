@@ -18,9 +18,23 @@ function useCommitOnChange<T extends HTMLInputElement>(onCommit: (value: string)
   useEffect(() => {
     const input = ref.current;
     if (!input) return;
-    const handle = () => commit.current(input.value);
-    input.addEventListener('change', handle);
-    return () => input.removeEventListener('change', handle);
+    // A value previewed but not yet committed: if the control goes away first (its
+    // popover closed before the picker sent `change`), commit it then instead of losing it.
+    let pending = false;
+    const onInput = () => {
+      pending = true;
+    };
+    const onChange = () => {
+      pending = false;
+      commit.current(input.value);
+    };
+    input.addEventListener('input', onInput);
+    input.addEventListener('change', onChange);
+    return () => {
+      input.removeEventListener('input', onInput);
+      input.removeEventListener('change', onChange);
+      if (pending) commit.current(input.value);
+    };
   }, []);
   return ref;
 }
