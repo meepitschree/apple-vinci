@@ -42,8 +42,6 @@ export interface Fragment {
  */
 export interface Piece {
   details: PieceDetails;
-  /** Centre of the whole piece, in apple space (the outline grows from here). */
-  centre: Vector3;
   /** The fragment the card is pinned to (the biggest), and where on it. */
   anchor: Fragment;
   top: Vector3;
@@ -127,7 +125,6 @@ function summarisePieces(fragments: Fragment[], cells: string[]): Map<string, Pi
         sizeCm: size.toArray() as [number, number, number],
         triangles: members.reduce((sum, f) => sum + f.details.triangles, 0),
       },
-      centre: box.getCenter(new Vector3()),
       anchor,
       // The card sits above the whole piece, expressed in the anchor fragment's space.
       top: new Vector3((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2).sub(

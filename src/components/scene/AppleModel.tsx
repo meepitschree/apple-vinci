@@ -135,15 +135,7 @@ export function AppleModel() {
       const key = selectionKey(f, exploded);
       const level =
         key === selected ? 'selected' : tool === 'select' && key === hovered ? 'hover' : null;
-      // Assembled, a piece's fragments outline as one shape, grown from the piece's centre.
-      const centre = exploded
-        ? undefined
-        : pieces.pieces.get(f.cell)!.centre.clone().sub(f.part.origin);
-      setHighlight(f.mesh, level, {
-        outline: exploded || !INNER_KINDS.has(f.kind),
-        outlineCentre: centre,
-        hideSlot: !exploded && f.part.isWedge ? WEDGE_SIDES_SLOT : undefined,
-      });
+      setHighlight(f.mesh, level, !exploded && f.part.isWedge ? WEDGE_SIDES_SLOT : undefined);
     }
   }, [pieces, hovered, selected, tool, exploded]);
 
@@ -321,7 +313,6 @@ function fitDistance(radius: number, camera: PerspectiveCamera): number {
   return (radius / Math.sin(Math.min(vertical, horizontal))) * 1.05;
 }
 
-const INNER_KINDS = new Set<string>(['core', 'seed']);
 /** A wedge's material slot for its flat inner sides (hidden while the wedges touch). */
 const WEDGE_SIDES_SLOT = 1;
 
