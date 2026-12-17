@@ -2,6 +2,8 @@
 
 explore (and explode!) a low poly apple :)
 
+**Live demo:** https://meepitschree.github.io/apple-vinci/
+
 ![slicing, exploding and selecting pieces of the apple](docs/demo.gif)
 
 ## How to run

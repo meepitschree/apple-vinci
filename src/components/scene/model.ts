@@ -19,7 +19,7 @@ import { addStriations, type Striations } from './skinShader';
  * into plain meshes ready for slicing, and makes the materials every piece shares.
  */
 
-export const APPLE_URL = '/models/apple_smooth.glb';
+export const APPLE_URL = `${import.meta.env.BASE_URL}models/apple_smooth.glb`;
 
 export type Role =
   | 'skin'
