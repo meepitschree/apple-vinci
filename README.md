@@ -49,7 +49,7 @@ npm run format   # Prettier
 
 Dev tools: Vite (dev server + build), TypeScript, Vitest (unit tests), ESLint + Prettier (linting and formatting).
 
-**AI usage:** I paired with Claude on this!
+**AI usage (Opus 5.5):** I paired with Claude on this!
 
 - **Claude:** scaffolding, most of the code from my direction (hierarchy, slicing, UI, shader), debugging, unit tests and browser checks
 - **Me:** prompted, code adjustments, modeled the apple in Blender, design and UX, reviewed + tested changes
@@ -106,7 +106,4 @@ Dev tools: Vite (dev server + build), TypeScript, Vitest (unit tests), ESLint + 
   - I think the select overlay opacity is a bit too low (hard to see)
   - adjust gizmo placement
 
-<p>
-  <img src="docs/apple.png" width="300" alt="The low-poly apple, whole" />
-  <img src="docs/apple-exploded.png" width="300" alt="The apple sliced and exploded" />
-</p>
+<img src="docs/apple_explodes.png" width="600" alt="The apple exploded into its parts" />
